@@ -24,7 +24,7 @@ export const copyleaksAdapter: ProviderAdapter = {
         try {
           const parsed = JSON.parse(additionalConfig);
           email = parsed.email || '';
-        } catch (_) {
+        } catch {
           email = additionalConfig; // fallback
         }
       }
@@ -39,7 +39,7 @@ export const copyleaksAdapter: ProviderAdapter = {
       });
       
       return response.status === 200;
-    } catch (e) {
+    } catch {
       return false;
     }
   },
@@ -70,7 +70,7 @@ export const copyleaksAdapter: ProviderAdapter = {
       try {
         const parsed = JSON.parse(additionalConfig);
         email = parsed.email || '';
-      } catch (_) {
+      } catch {
         email = additionalConfig;
       }
     }

@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table';
 import {
   Download,
   ArrowLeft,
@@ -13,7 +12,6 @@ import {
   FileText,
   Calendar,
   User,
-  ExternalLink,
   Loader2,
   CheckCircle2,
   XCircle,
@@ -108,14 +106,14 @@ export default function ReportDetailsPage() {
     if (!report) return;
 
     try {
-      const doc = new jsPDF() as any;
+      const doc = new jsPDF() as jsPDF & { autoTable: (opts: Record<string, unknown>) => void; lastAutoTable?: { finalY: number } };
       const combinedScoreText = report.scan.combinedScore !== null ? `${Math.round(report.scan.combinedScore)}%` : 'N/A';
       const scanDate = new Date(report.scan.createdAt).toLocaleString();
       const statusText = report.scan.status;
 
       // Primary colors: Navy Blue theme
-      const navy = [15, 23, 42]; // #0f172a
-      const indigo = [49, 46, 129]; // #312e81
+      const navy: [number, number, number] = [15, 23, 42]; // #0f172a
+      const indigo: [number, number, number] = [49, 46, 129]; // #312e81
       
       // Page 1 Header
       doc.setFillColor(...navy);
@@ -196,7 +194,7 @@ export default function ReportDetailsPage() {
       });
 
       // Extracted Text section
-      const finalY = doc.lastAutoTable.finalY + 12;
+      const finalY = (doc.lastAutoTable?.finalY ?? 150) + 12;
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(12);
       doc.text('EXTRACTED DOCUMENT TEXT PREVIEW (FIRST 2000 CHARS)', 15, finalY);

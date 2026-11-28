@@ -22,7 +22,7 @@ export const winstonAdapter: ProviderAdapter = {
         body: JSON.stringify({ text: 'This is a test document sentence.' }),
       });
       return response.status === 200 || response.status === 401; // 401 means credentials checked, 200 means success
-    } catch (e) {
+    } catch {
       return false;
     }
   },

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { ShieldAlert, HelpCircle, Save, Database, Trash2 } from 'lucide-react';
+import { ShieldAlert, HelpCircle, Save, Database } from 'lucide-react';
 
 export default function SystemSettingsView() {
   const [retentionDays, setRetentionDays] = useState('30');
@@ -71,7 +71,7 @@ export default function SystemSettingsView() {
         const data = await res.json();
         setMessage({ type: 'error', text: data.error || 'Failed to save settings.' });
       }
-    } catch (err) {
+    } catch {
       setMessage({ type: 'error', text: 'API error occurred.' });
     } finally {
       setIsSaving(false);

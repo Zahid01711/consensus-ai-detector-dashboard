@@ -4,7 +4,7 @@ interface AuditLogOptions {
   userId?: string;
   email?: string;
   action: string;
-  details: Record<string, any> | string;
+  details: Record<string, unknown> | string;
   ipAddress?: string;
 }
 

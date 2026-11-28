@@ -34,25 +34,23 @@ export default function AuditLogs() {
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchLogs = async (page: number) => {
-    setIsLoading(true);
-    try {
-      const res = await fetch(`/api/admin/audits?page=${page}&limit=20`);
-      if (res.ok) {
-        const data = await res.json();
-        setLogs(data.logs);
-        setPagination(data.pagination);
-        setCurrentPage(data.pagination.page);
-      }
-    } catch (err) {
-      console.error('Failed to fetch audit logs:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchLogs(currentPage);
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch(`/api/admin/audits?page=${currentPage}&limit=20`);
+        if (res.ok && active) {
+          const data = await res.json();
+          setLogs(data.logs);
+          setPagination(data.pagination);
+        }
+      } catch (err) {
+        console.error('Failed to fetch audit logs:', err);
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    })();
+    return () => { active = false; };
   }, [currentPage]);
 
   const getActionBadge = (action: string) => {
@@ -98,7 +96,7 @@ export default function AuditLogs() {
       }
 
       return details;
-    } catch (_) {
+    } catch {
       return details;
     }
   };

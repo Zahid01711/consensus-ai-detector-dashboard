@@ -8,7 +8,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Button } from '@/components/ui/Button';
 import {
   UploadCloud,
-  FileText,
   FileCheck,
   AlertTriangle,
   History,
@@ -57,36 +56,32 @@ export default function StudentDashboard() {
   const [uploadError, setUploadError] = useState('');
   const [isUploading, setIsUploading] = useState(false);
 
-  const loadDashboardData = async () => {
-    try {
-      const [providersRes, scansRes] = await Promise.all([
-        fetch('/api/student/providers'),
-        fetch('/api/student/scans'),
-      ]);
-
-      if (providersRes.ok && scansRes.ok) {
-        const providersData = await providersRes.json();
-        const scansData = await scansRes.json();
-        
-        setProviders(providersData.providers);
-        setScans(scansData.scans);
-        
-        // Auto-select all available providers initially
-        const preselected: Record<string, boolean> = {};
-        providersData.providers.forEach((p: AllowedProvider) => {
-          preselected[p.key] = true;
-        });
-        setSelectedProviders(preselected);
-      }
-    } catch (err) {
-      console.error('Failed to load student dashboard:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadDashboardData();
+    let active = true;
+    (async () => {
+      try {
+        const [providersRes, scansRes] = await Promise.all([
+          fetch('/api/student/providers'),
+          fetch('/api/student/scans'),
+        ]);
+        if (providersRes.ok && scansRes.ok && active) {
+          const providersData = await providersRes.json();
+          const scansData = await scansRes.json();
+          setProviders(providersData.providers);
+          setScans(scansData.scans);
+          const preselected: Record<string, boolean> = {};
+          providersData.providers.forEach((p: AllowedProvider) => {
+            preselected[p.key] = true;
+          });
+          setSelectedProviders(preselected);
+        }
+      } catch (err) {
+        console.error('Failed to load student dashboard:', err);
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    })();
+    return () => { active = false; };
   }, []);
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -167,7 +162,7 @@ export default function StudentDashboard() {
         setUploadError(data.error || 'Failed to initialize document scan.');
         setIsUploading(false);
       }
-    } catch (err) {
+    } catch {
       setUploadError('An error occurred during file upload.');
       setIsUploading(false);
     }
@@ -396,7 +391,7 @@ export default function StudentDashboard() {
         <CardContent className="p-0">
           {scans.length === 0 ? (
             <div className="p-12 text-center text-sm text-slate-500">
-              You haven't uploaded any documents for scanning yet.
+              You haven&apos;t uploaded any documents for scanning yet.
             </div>
           ) : (
             <Table>

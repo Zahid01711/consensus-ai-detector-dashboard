@@ -54,7 +54,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Provider not found' }, { status: 404 });
     }
 
-    const dataToUpdate: any = {
+    const dataToUpdate: {
+      isEnabled: boolean;
+      isMockMode: boolean;
+      apiKeyEncrypted?: string;
+      additionalConfig?: string | null;
+    } = {
       isEnabled,
       isMockMode,
     };

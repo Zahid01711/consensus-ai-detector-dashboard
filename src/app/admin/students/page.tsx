@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Card, CardContent } from '@/components/ui/Card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -82,7 +82,26 @@ export default function StudentsManagement() {
   };
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    (async () => {
+      try {
+        const [studentsRes, providersRes] = await Promise.all([
+          fetch('/api/admin/students'),
+          fetch('/api/admin/providers'),
+        ]);
+        if (studentsRes.ok && providersRes.ok && active) {
+          const studentsData = await studentsRes.json();
+          const providersData = await providersRes.json();
+          setStudents(studentsData.students);
+          setProviders(providersData.providers);
+        }
+      } catch (err) {
+        console.error('Failed to load students data:', err);
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    })();
+    return () => { active = false; };
   }, []);
 
   const handleCreateStudent = async (e: React.FormEvent) => {
@@ -116,7 +135,7 @@ export default function StudentsManagement() {
       } else {
         setCreateError(data.error || 'Failed to create student account.');
       }
-    } catch (err) {
+    } catch {
       setCreateError('API error occurred.');
     } finally {
       setIsCreating(false);
@@ -226,7 +245,7 @@ export default function StudentsManagement() {
         <CardContent className="p-0">
           {students.length === 0 ? (
             <div className="p-12 text-center text-sm text-slate-500">
-              No student accounts have been created yet. Click "Add Student Account" to get started.
+              No student accounts have been created yet. Click &quot;Add Student Account&quot; to get started.
             </div>
           ) : (
             <Table>
@@ -441,7 +460,7 @@ export default function StudentsManagement() {
               <div className="p-3 bg-amber-50 border border-amber-100 rounded-lg flex items-start space-x-2.5">
                 <AlertTriangle className="h-4.5 w-4.5 text-amber-600 mt-0.5 shrink-0" />
                 <p className="text-[11px] text-amber-800 leading-normal">
-                  If a selected provider is marked <strong>Offline</strong>, it is globally disabled. Students won't see or use it until the system administrator enables it in Provider Settings.
+                  If a selected provider is marked <strong>Offline</strong>, it is globally disabled. Students won&apos;t see or use it until the system administrator enables it in Provider Settings.
                 </p>
               </div>
             </div>

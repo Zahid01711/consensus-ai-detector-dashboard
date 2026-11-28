@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Switch } from '@/components/ui/Switch';
-import { AlertCircle, CheckCircle, HelpCircle, Key, ShieldAlert } from 'lucide-react';
+import { CheckCircle, Key, ShieldAlert } from 'lucide-react';
 
 interface Provider {
   id: string;
@@ -42,7 +42,21 @@ export default function ProvidersSettings() {
   };
 
   useEffect(() => {
-    fetchProviders();
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/admin/providers');
+        if (res.ok && active) {
+          const data = await res.json();
+          setProviders(data.providers);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    })();
+    return () => { active = false; };
   }, []);
 
   const handleToggleChange = (pKey: string, field: 'isEnabled' | 'isMockMode', val: boolean) => {
@@ -74,7 +88,7 @@ export default function ProvidersSettings() {
         ...prev,
         [pKey]: { loading: false, success: data.success, message: data.message },
       }));
-    } catch (err: any) {
+    } catch {
       setTestingStatus((prev) => ({
         ...prev,
         [pKey]: { loading: false, success: false, message: 'API connection error.' },
@@ -110,7 +124,7 @@ export default function ProvidersSettings() {
       } else {
         setSavingStatus((prev) => ({ ...prev, [pKey]: { loading: false, success: false } }));
       }
-    } catch (err) {
+    } catch {
       setSavingStatus((prev) => ({ ...prev, [pKey]: { loading: false, success: false } }));
     }
   };

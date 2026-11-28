@@ -5,7 +5,7 @@ export const gptzeroAdapter: ProviderAdapter = {
   key: 'gptzero',
   name: 'GPTZero',
 
-  async testConnection(apiKey: string, additionalConfig?: string): Promise<boolean> {
+  async testConnection(apiKey: string): Promise<boolean> {
     if (apiKey === 'MOCK_KEY') {
       await simulateNetworkDelay();
       return true;
@@ -20,12 +20,12 @@ export const gptzeroAdapter: ProviderAdapter = {
         body: JSON.stringify({ document: 'This is a test document sentence.' }),
       });
       return response.status === 200 || response.status === 400; // 400 might mean invalid input, but means key is accepted
-    } catch (e) {
+    } catch {
       return false;
     }
   },
 
-  async scanText(text: string, apiKey: string, additionalConfig?: string): Promise<ScanResult> {
+  async scanText(text: string, apiKey: string): Promise<ScanResult> {
     const isMock = apiKey === 'MOCK_KEY';
     
     if (isMock) {

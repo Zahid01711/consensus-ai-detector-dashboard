@@ -180,7 +180,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ error: 'Invalid action specified' }, { status: 400 });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Student API error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }

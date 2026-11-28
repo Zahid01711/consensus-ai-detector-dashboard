@@ -27,9 +27,10 @@ export async function extractText(buffer: Buffer, fileType: string): Promise<str
       try {
         const result = await mammoth.extractRawText({ buffer });
         rawText = result.value;
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('DOCX text extraction failed:', err);
-        throw new Error(`Failed to parse DOCX document: ${err.message}`);
+        const msg = err instanceof Error ? err.message : String(err);
+        throw new Error(`Failed to parse DOCX document: ${msg}`);
       }
       break;
 
@@ -40,9 +41,10 @@ export async function extractText(buffer: Buffer, fileType: string): Promise<str
         const data = await parser.getText();
         await parser.destroy();
         rawText = data.text;
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('PDF text extraction failed:', err);
-        throw new Error(`Failed to parse PDF document: ${err.message}`);
+        const msg = err instanceof Error ? err.message : String(err);
+        throw new Error(`Failed to parse PDF document: ${msg}`);
       }
       break;
 

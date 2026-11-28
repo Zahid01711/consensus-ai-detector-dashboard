@@ -36,7 +36,7 @@ export const saplingAdapter: ProviderAdapter = {
         body: JSON.stringify({ key: apiKey, text: 'This is a test sentence for checking connection.' }),
       });
       return response.status === 200 || response.status === 400; // 400 means invalid input, key verified
-    } catch (e) {
+    } catch {
       return false;
     }
   },

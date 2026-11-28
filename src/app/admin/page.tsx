@@ -10,7 +10,6 @@ import {
   Users,
   AlertTriangle,
   ArrowRight,
-  TrendingUp,
   FileCheck,
   RefreshCw,
 } from 'lucide-react';
@@ -74,7 +73,26 @@ export default function AdminDashboard() {
   };
 
   useEffect(() => {
-    fetchData();
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/admin/stats');
+        if (res.ok && active) {
+          const data = await res.json();
+          setStats(data.stats);
+          setRecentScans(data.recentScans);
+          setRecentActivity(data.recentActivity);
+        }
+      } catch (err) {
+        console.error('Failed to fetch stats:', err);
+      } finally {
+        if (active) {
+          setIsLoading(false);
+          setIsRefreshing(false);
+        }
+      }
+    })();
+    return () => { active = false; };
   }, []);
 
   const getScoreColor = (score: number | null) => {
@@ -114,7 +132,7 @@ export default function AdminDashboard() {
         return `Completed scan. Combined score: ${parsed.combinedScore !== null ? Math.round(parsed.combinedScore) + '%' : 'N/A'}`;
       }
       return log.details;
-    } catch (_) {
+    } catch {
       return log.details;
     }
   };

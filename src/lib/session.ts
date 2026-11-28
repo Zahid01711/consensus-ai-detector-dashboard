@@ -1,4 +1,4 @@
-import { SignJWT, jwtVerify } from 'jose';
+import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
 import { cookies } from 'next/headers';
 import { NextRequest } from 'next/server';
 
@@ -14,7 +14,7 @@ export interface SessionPayload {
   expiresAt: Date;
 }
 
-export async function encryptSession(payload: any) {
+export async function encryptSession(payload: JWTPayload) {
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -22,13 +22,13 @@ export async function encryptSession(payload: any) {
     .sign(KEY);
 }
 
-export async function decryptSession(input: string): Promise<any> {
+export async function decryptSession(input: string): Promise<SessionPayload | null> {
   try {
     const { payload } = await jwtVerify(input, KEY, {
       algorithms: ['HS256'],
     });
-    return payload;
-  } catch (error) {
+    return payload as unknown as SessionPayload;
+  } catch {
     return null;
   }
 }

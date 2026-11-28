@@ -54,10 +54,10 @@ export async function POST(req: NextRequest) {
         success,
         message: success ? 'Connection tested successfully!' : 'Connection test failed. Verify your key/config.',
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       return NextResponse.json({
         success: false,
-        message: e.message || 'Connection test failed with an error.',
+        message: e instanceof Error ? e.message : 'Connection test failed with an error.',
       });
     }
   } catch (error) {

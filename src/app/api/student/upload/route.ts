@@ -38,8 +38,8 @@ export async function POST(req: NextRequest) {
     let parsedText = '';
     try {
       parsedText = await extractText(buffer, file.name);
-    } catch (extractError: any) {
-      return NextResponse.json({ error: extractError.message || 'Failed to extract text from document.' }, { status: 400 });
+    } catch (extractError: unknown) {
+      return NextResponse.json({ error: extractError instanceof Error ? extractError.message : 'Failed to extract text from document.' }, { status: 400 });
     }
 
     if (!parsedText || parsedText.trim().length < 50) {
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
         if (selectedKeys.length > 0) {
           permittedProviders = permittedProviders.filter((p) => selectedKeys.includes(p.key));
         }
-      } catch (_) {}
+      } catch {}
     }
 
     if (permittedProviders.length === 0) {
@@ -148,7 +148,7 @@ export async function POST(req: NextRequest) {
       success: true,
       scanId: result.scanId,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('File upload/scan api error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }

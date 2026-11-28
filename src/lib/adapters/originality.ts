@@ -22,7 +22,7 @@ export const originalityAdapter: ProviderAdapter = {
         body: JSON.stringify({ content: 'Test sentence.' }),
       });
       return response.status === 200 || response.status === 401; // 401 means credentials checked, 200 means success
-    } catch (e) {
+    } catch {
       return false;
     }
   },

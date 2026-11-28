@@ -1,6 +1,6 @@
 export interface ScanResult {
   score: number; // Normalized AI risk percentage (0 to 100)
-  rawResponse: any; // Raw JSON response object from provider
+  rawResponse: unknown; // Raw JSON response object from provider
 }
 
 export interface ProviderAdapter {

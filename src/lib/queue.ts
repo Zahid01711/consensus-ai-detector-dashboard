@@ -117,14 +117,14 @@ async function processScan(scanId: string): Promise<void> {
             durationMs,
           },
         });
-      } catch (err: any) {
+      } catch (err: unknown) {
         const durationMs = Date.now() - jobStartTime;
         console.error(`[QUEUE] Error scanning text for provider ${job.providerKey}:`, err);
         await prisma.scanJob.update({
           where: { id: job.id },
           data: {
             status: JobStatus.FAILED,
-            errorMessage: err.message || 'Unknown provider error',
+            errorMessage: err instanceof Error ? err.message : 'Unknown provider error',
             durationMs,
           },
         });
@@ -186,7 +186,7 @@ async function processScan(scanId: string): Promise<void> {
     });
 
     console.log(`[QUEUE] Completed scan processing for scan: ${scanId}. Score: ${combinedScore}`);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error(`[QUEUE] Critically failed processing scan ${scanId}:`, error);
     
     // Attempt to set scan to FAILED
@@ -194,7 +194,7 @@ async function processScan(scanId: string): Promise<void> {
       where: { id: scanId },
       data: {
         status: JobStatus.FAILED,
-        errorMessage: error.message || 'Critical queue error occurred.',
+        errorMessage: error instanceof Error ? error.message : 'Critical queue error occurred.',
       },
     }).catch(() => {});
   }

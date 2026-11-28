@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
         role: user.role,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Login API error:', error);
     return NextResponse.json(
       { error: 'Internal Server Error' },
