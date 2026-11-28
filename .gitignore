@@ -48,4 +48,9 @@ next-env.d.ts
 # local project memory / instructions
 /mastermind.md
 
+# deployment archives & duplicate prisma artifacts
+*.zip
+/prisma/prisma/
+
+
 

@@ -30,8 +30,8 @@ async function main() {
       console.log('Testing scanText() with a small text (10 words)...');
       const result = await adapter.scanText('This is a short sample sentence to check if the AI detector API accepts and scores it correctly.', decryptedKey);
       console.log('Scan result:', result);
-    } catch (err: any) {
-      console.error('Test threw an error:', err.message || err);
+    } catch (err: unknown) {
+      console.error('Test threw an error:', err instanceof Error ? err.message : err);
     }
   }
 }

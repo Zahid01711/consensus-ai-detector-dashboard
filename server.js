@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // Consensus AI Detector Dashboard - Production Server
 // Self-bootstrapping: automatically initializes database on first launch.
 // No terminal access needed — just upload, extract, set env vars, and Start App.
@@ -39,7 +40,7 @@ if (!fs.existsSync(dbAbsPath)) {
 
   // Determine npx path (cPanel may need full path)
   const npxBin = (() => {
-    try { return execSync('which npx', { encoding: 'utf8' }).trim(); } catch (_) { return 'npx'; }
+    try { return execSync('which npx', { encoding: 'utf8' }).trim(); } catch { return 'npx'; }
   })();
 
   try {

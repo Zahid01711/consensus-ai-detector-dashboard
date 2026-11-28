@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 const fs = require('fs');
 const path = require('path');
 
@@ -28,7 +29,6 @@ function generateManual() {
   const doc = new jsPDF();
   
   const navy = [15, 23, 42];
-  const indigo = [49, 46, 129];
   const slate = [71, 85, 105];
 
   // --- PAGE 1: TITLE PAGE ---

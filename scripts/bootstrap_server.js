@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // Bootstrap server.js - extracts cpanel-standalone.zip on startup, then runs real app
 // Uses ONLY built-in Node.js modules (no npm install needed)
 
